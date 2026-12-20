@@ -1,2 +1,5 @@
 *.tgz
-rgbd_dataset_freiburg1_room/
+venv/
+.notes/
+data/
+**/__pycache__
