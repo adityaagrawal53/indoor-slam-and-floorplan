@@ -3,3 +3,4 @@ venv/
 .notes/
 data/
 **/__pycache__
+results/
