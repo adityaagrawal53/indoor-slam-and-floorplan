@@ -1,8 +1,12 @@
+# This loads TUM data for the most part.
+
 import os
 import math
 import cv2
 import numpy as np
 from dataclasses import dataclass
+
+# camera intrinsics? i'm not exactly sure what these are just yet...
 FX = 517.306408
 FY = 516.469215
 CX = 318.643040
@@ -16,6 +20,8 @@ def read_txt(path: str):
             if line[0] == '#':
                 continue
             else:
+                # A line in TUM format is usually like [timestamp] [attribute1] [attribute2] ..... 
+                # so return back a list of tuples, first elem of tuple being timestamp, and second elem being a list of the attribute after
                 parts = line.split()
                 l.append((float(parts[0]), parts[1:]))
     return l
@@ -24,12 +30,10 @@ def read_txt(path: str):
 # output: numpy array of shape (480,640), dtype float32
 def load_depth(path: str):
     image = cv2.imread(path, cv2.IMREAD_UNCHANGED)
+    # TODO: astype is not a known attribute of None
     depth_m = image.astype(np.float32) / 5000.0
     depth_m[image == 0] = np.nan
     return depth_m
-    # cv2.imshow("Image", image)
-    # cv2.waitKey(0)
-    # cv2.destroyAllWindows()
 
 def load_rgb(path: str):
     image = cv2.imread(path, cv2.IMREAD_COLOR)
@@ -39,6 +43,7 @@ def load_rgb(path: str):
 
 # load_depth("data/rgbd_dataset_freiburg1_room/depth/1305031910.771502.png")
 
+# try to associate each rgb entry with a depth entry, with some leniency for different in their timestamps.
 def associate(rgb_entries, depth_entries, max_diff=0.02):
     l = []
     depth_ts = np.array([d[0] for d in depth_entries])
@@ -55,6 +60,7 @@ class Frame:
     rgb_path: str
     depth_path: str
 
+# given a data directory, return back a list of frames with the associated rgb/depth pairs from it
 def load_frames(data_dir: str):
     rgb = read_txt(f"{data_dir}/rgb.txt")
     depth = read_txt(f"{data_dir}/depth.txt")
@@ -85,5 +91,6 @@ def load_groundtruth(data_dir: str):
         gt[ts] = T
     return gt
 
+# intrinsics 
 def K():
     return np.array([[FX, 0, CX], [0, FY, CY], [0, 0, 1]], dtype=np.float64)   
